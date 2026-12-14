@@ -1,0 +1,58 @@
+name: Publish evidence workbench
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/workbench/**"
+      - "src/controltrace/data.py"
+      - "src/controltrace/reviews.py"
+      - "src/controltrace/rules.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install project
+        run: python -m pip install -e .
+      - name: Verify committed workbench snapshot
+        run: python docs/workbench/build_data.py --check
+      - name: Check static entry files
+        run: |
+          test -s docs/workbench/index.html
+          test -s docs/workbench/data.js
+          test -s docs/workbench/workbench.js
+          test -s docs/workbench/workbench.css
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: docs/workbench
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
