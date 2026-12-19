@@ -20,7 +20,7 @@ uv run controltrace demo
 
 筛选五项控制自动发现的线索，查看按 UTC 排序的事件和关联原值。
 
-[工作台源码](docs/workbench/)
+[在线打开证据工作台](https://dev-belly.github.io/ControlTrace/) · [工作台源码](docs/workbench/)
 
 克隆后直接打开 `docs/workbench/index.html`，即可离线筛选、查看明细并导出 CSV 或 JSON。
 运行 `python docs/workbench/build_data.py --check` 校验已提交的样例快照。
